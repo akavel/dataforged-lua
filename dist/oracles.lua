@@ -11,6 +11,9 @@ local oracles_json = json.decode(content)
 
 local ora = {
   Oracles = oracles_json,
+  printf = function(s, ...)
+    print(string.format(s, ...))
+  end,
   demark = function(s)
     return s
       :gsub('%[(.-)%]%(.-/Moves/.-%)', '<u>%1</u>')
@@ -20,7 +23,11 @@ local ora = {
   hilo = function(t) return t.Ceiling, t.Floor end,
   lohitxt = function(t)
     local lo, hi = t.Floor, t.Ceiling
-    return lo == hi and lo or lo .. '-' .. hi
+    if lo == hi then
+      return lo
+    else
+      return lo .. '-' .. hi
+    end
   end,
 }
 
@@ -65,6 +72,22 @@ function metatable.render_default(t)
     local lohi = ora.lohitxt(t[i])
     local result = ora.demark(t[i].Result)
     print(('<b>%s</b>%s'):format(lohi, result))
+  end
+end
+function metatable.render_toe(t, opt_f)
+  local function prefixed(pfx, s)
+    return s and ('%s<b>%s</b>'):format(pfx, s) or ''
+  end
+  local to = t.Terminus
+  local oo = t.Outlands
+  local eo = t.Expanse
+  for i = 1, #to do
+    local tt = prefixed('t', ora.lohitxt(to[i]))
+    local ot = prefixed('o', ora.lohitxt(oo[i]))
+    local et = prefixed('e', ora.lohitxt(eo[i]))
+    local r = ora.demark(to[i].Result)
+    local r = opt_f and opt_f(r) or r
+    ora.printf('%s%s%s%s', tt, ot, et, r)
   end
 end
 
