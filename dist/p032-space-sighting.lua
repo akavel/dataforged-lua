@@ -1,4 +1,5 @@
-local ors = require 'oracles'
+local ora = require 'oracles'
+local f = require 'F'
 
 -- Goal: build table similar as in RG p.32, merging three
 -- "separate" tables from Dataforged. For compactness, render
@@ -27,10 +28,27 @@ local ors = require 'oracles'
 --   ...
 -- }]
 
--- Find each of the 3 tables: t="Terminus", o="Outlands", e="Expanse"
+-- HELPERS
+local function fprint(fstring)
+  print(f(fstring))
+end
 
-local sighting = ors.Space.Sighting
+-- Find each of the 3 tables: t="Terminus", o="Outlands", e="Expanse"
+local sighting = ora.Space.Sighting
 local t = sighting.Terminus.Table
 local o = sighting.Outlands.Table
 local e = sighting.Expanse.Table
-print(t[1].Result)
+
+-- Assume all have the same number of entries, with the same Results.
+-- Iterate, printing ranges & results.
+for i = 1, #t do
+  local t1 = t[i].Floor
+  local t2 = t[i].Ceiling
+  local o1 = o[i].Floor
+  local o2 = o[i].Ceiling
+  local e1 = e[i].Floor
+  local e2 = e[i].Ceiling
+  local result = ora.demark(t[i].Result)
+  fprint'<b>t{t1}-{t2}o{o1}-{o2}e{e1}-{e2}</b>{result}'
+end
+

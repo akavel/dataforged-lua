@@ -26,5 +26,12 @@ function metatable.__index(t, k)
   return nil
 end
 
-return setmetatable({Oracles = oracles_json}, metatable)
+return setmetatable({
+  Oracles = oracles_json,
+  demark = function(s)
+    return s
+      :gsub('%[(.-)%]%(.-/Moves/.-%)', '<u>%1</u>')
+      :gsub('%[(.-)%]%(.-%)', '%1')
+  end,
+}, metatable)
 
