@@ -1,25 +1,31 @@
 local ora = require'oracles'
 local f = require'F'
 
+local function first_word(s)
+  return (s:match'%w+')
+end
+
 local o = ora.Planets.Class
+local planetrolls = {}
 for i = 1, #o do
   local lohi = ora.lohitxt(o[i])
-  local result = ora.demark(o[i].Result)
-    :gsub(' World', '')
-  print(('<b>%s</b>%s'):format(lohi, result))
+  local result = first_word(ora.demark(o[i].Result))
+  planetrolls[result] = lohi
 end
 
 local cats = ora.Planets.Categories
 for i = 1, #cats do
   print''
-  print'<br/>'
-  print'<br/>'
   local cat = setmetatable(cats[i], getmetatable(ora))
 
-  ora.printf('<b>%s</b> %s', cat.Display.Title:upper(), cat.Description)
-  ora.printf('(%s)', table.concat(cat.Sample_Names, ','))
+  local name = cat.Display.Title
+  ora.printf('<u>▉<b>%s %s</b></u> %s',
+    planetrolls[first_word(name)],
+    name:upper(),
+    cat.Description)
+  ora.printf('(%s)', table.concat(cat.Sample_Names, ' '))
   local x = cat.Settlements
-  print'<b>Settlements</b>'
+  print'<u><b><i>Settlements</i></b></u>'
   x:render_toe(function(r)
     return r:gsub(' settlements?', '')
   end)
