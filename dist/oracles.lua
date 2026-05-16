@@ -11,25 +11,32 @@ local oracles_json = json.decode(content)
 
 local ora = {
   Oracles = oracles_json,
-  printf = function(s, ...)
-    print(string.format(s, ...))
-  end,
-  demark = function(s)
-    return s
-      :gsub('%[(.-)%]%(.-/Moves/.-%)', '<u>%1</u>')
-      :gsub('%[(.-)%]%(.-%)', '%1')
-  end,
-  lohi = function(t) return t.Floor, t.Ceiling end,
-  hilo = function(t) return t.Ceiling, t.Floor end,
-  lohitxt = function(t)
-    local lo, hi = t.Floor, t.Ceiling
-    if lo == hi then
-      return lo
-    else
-      return lo .. '-' .. hi
-    end
-  end,
 }
+function ora.printf(s, ...)
+  print(string.format(s, ...))
+end
+function ora.subtitle(s)
+  ora.printf('<u><b>✦<i>%s</i></b></u>', s)
+end
+function ora.subtitle2(s)
+  ora.printf('<u><b>✦<i>%s</i><small><small>×1-2</small></small></b></u>', s)
+end
+function ora.demark(s)
+  return s
+    :gsub('%[(.-)%]%(.-/Moves/.-%)', '<u>%1</u>')
+    :gsub('%[(.-)%]%(.-%)', '%1')
+end
+function ora.lohi(t) return t.Floor, t.Ceiling end
+function ora.hilo(t) return t.Ceiling, t.Floor end
+function ora.lohitxt(t)
+  local lo, hi = t.Floor, t.Ceiling
+  if lo == hi then
+    return lo
+  else
+    return lo .. '-' .. hi
+  end
+end
+
 
 local metatable = {}
 function metatable.__len(t)
@@ -53,6 +60,9 @@ function metatable.__index(t, k)
   if meta ~= nil then
     return meta
   end
+  return metatable.find(t, k)
+end
+function metatable.find(t, k)
   for _, o in ipairs(rawget(t, 'Oracles') or {}) do
     if rawget(o, 'Name') == k then
       local o = setmetatable(o, metatable)
@@ -67,11 +77,14 @@ function metatable.__index(t, k)
   end
   return nil
 end
-function metatable.render_default(t)
+function metatable.render_default(t, opt_f)
   for i = 1, #t do
     local lohi = ora.lohitxt(t[i])
-    local result = ora.demark(t[i].Result)
-    print(('<b>%s</b>%s'):format(lohi, result))
+    local r = ora.demark(t[i].Result)
+    local r = opt_f and opt_f(r, t[i]) or r
+    if lohi then
+      ora.printf('<b>%s</b>%s', lohi, r)
+    end
   end
 end
 function metatable.render_toe(t, opt_f)

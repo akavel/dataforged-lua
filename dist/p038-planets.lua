@@ -14,6 +14,12 @@ for i = 1, #o do
 end
 
 local cats = ora.Planets.Categories
+local function subtitle(s)
+  ora.printf('<u><b>✦<i>%s</i></b></u>', s)
+end
+local function subtitle2(s)
+  ora.printf('<u><b>✦<i>%s</i><small><small>×1-2</small></small></b></u>', s)
+end
 for i = 1, #cats do
   print''
   local cat = setmetatable(cats[i], getmetatable(ora))
@@ -24,9 +30,35 @@ for i = 1, #cats do
     name:upper(),
     cat.Description)
   ora.printf('(%s)', table.concat(cat.Sample_Names, ' '))
-  local x = cat.Settlements
-  print'<u><b><i>Settlements</i></b></u>'
-  x:render_toe(function(r)
+
+  subtitle'Settlements'
+  cat.Settlements:render_toe(function(r)
     return r:gsub(' settlements?', '')
   end)
+
+  subtitle'Atmosphere'
+  cat.Atmosphere:render_default()
+
+  subtitle'Life'
+  cat.Life:render_default()
+
+  subtitle2'Observ.from space'
+  cat.Observed_From_Space:render_default()
+
+  subtitle2'Planetside feature'
+  cat.Feature:render_default()
+
+  if cat.Diversity then
+    subtitle'Diversity'
+    cat.Diversity:render_default(function(s)
+      return s
+        :gsub('two', '2')
+        :gsub('three', '3')
+        :gsub('four', '4')
+        :gsub('five', '5')
+        :gsub(' or more', '+')
+    end)
+    subtitle'Biomes'
+    cat.Biomes:render_default()
+  end
 end
