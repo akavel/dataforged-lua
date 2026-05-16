@@ -49,6 +49,6 @@ for i = 1, #t do
   local e1 = e[i].Floor
   local e2 = e[i].Ceiling
   local result = ora.demark(t[i].Result)
-  fprint'<b>t{t1}-{t2}o{o1}-{o2}e{e1}-{e2}</b>{result}'
+  fprint't<b>{t1}-{t2}</b>o<b>{o1}-{o2}</b>e<b>{e1}-{e2}</b>{result}'
 end
 
